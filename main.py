@@ -10,10 +10,15 @@ ENTRY = "Five stars: asked it to think, it Googled itself, then blamed the Wi-Fi
 
 
 def main():
+    text = ENTRY.strip()
+    if "\n" in text or "\r" in text:
+        raise ValueError("ENTRY must be a single line")
+    if not 1 <= len(text) <= 200:
+        raise ValueError("ENTRY must be 1-200 characters")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    print(ENTRY)
+        f.write(text)
+    print(text)
 
 
 if __name__ == "__main__":
