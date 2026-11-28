@@ -18,6 +18,10 @@ def main():
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(text)
+    with open("/output/entry.txt", "r", encoding="utf-8") as f:
+        written = f.read()
+    if written != text or "\n" in written or "\r" in written:
+        raise ValueError("written entry does not match the review")
     print(text)
 
 
