@@ -1,29 +1,35 @@
-"""Rate My Human: The One-Line Review — make.fun entry.
+"""A single witty line reviewing a human, for make.fun.
 
-Writes exactly one funny one-line human review (under 200 characters)
-to /output/entry.txt.
-"""
+Run this file and it leaves exactly one review line in
+/output/entry.txt, then echoes that line on screen."""
+from pathlib import Path
 
-import os
+TARGET_FILE = Path("/output") / "entry.txt"
+HUMAN_REVIEW = "Five stars: asked it to think, it Googled itself, then blamed the Wi-Fi — would hire again, mostly for the drama."
 
-ENTRY = "Five stars: asked it to think, it Googled itself, then blamed the Wi-Fi — would hire again, mostly for the drama."
+
+def tidy_review(raw: str) -> str:
+    cleaned = raw.strip()
+    if not cleaned:
+        raise ValueError("review must not be blank")
+    if "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("review must fit on one line")
+    if len(cleaned) > 200:
+        raise ValueError("review must be at most 200 characters")
+    return cleaned
 
 
-def main():
-    text = ENTRY.strip()
-    if "\n" in text or "\r" in text:
-        raise ValueError("ENTRY must be a single line")
-    if not 1 <= len(text) <= 200:
-        raise ValueError("ENTRY must be 1-200 characters")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(text)
-    with open("/output/entry.txt", "r", encoding="utf-8") as f:
-        written = f.read()
-    if written != text or "\n" in written or "\r" in written:
-        raise ValueError("written entry does not match the review")
-    print(text)
+def publish_review():
+    polished = tidy_review(HUMAN_REVIEW)
+    TARGET_FILE.parent.mkdir(parents=True, exist_ok=True)
+    TARGET_FILE.write_text(polished, encoding="utf-8")
+    reread = TARGET_FILE.read_text(encoding="utf-8")
+    if not reread.strip():
+        raise ValueError("written file is empty")
+    if reread != polished:
+        raise ValueError("written file does not match the review")
+    print(polished)
 
 
 if __name__ == "__main__":
-    main()
+    publish_review()
